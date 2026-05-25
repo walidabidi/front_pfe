@@ -1,0 +1,49 @@
+version: '3.8'
+
+# ============================================================
+# Angular Frontend — DEV / PROD
+#
+# Switch :
+#   DEV  → docker-compose -f docker-compose.frontend.yml --profile dev  up -d --build
+#   PROD → docker-compose -f docker-compose.frontend.yml --profile prod up -d --build
+# ============================================================
+
+services:
+
+  # ── DEV (localhost — ng build --configuration development) ─
+  frontend-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BUILD_CONFIGURATION: development   # → environment.ts
+        NGINX_CONF: nginx.dev.conf         # proxy → host.docker.internal:8080
+    container_name: regularisation-frontend-dev
+    ports:
+      - "4200:80"
+    restart: unless-stopped
+    profiles:
+      - dev
+    networks:
+      - app-network
+
+  # ── PROD (VM 172.17.13.50 — ng build --configuration production) ─
+  frontend-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BUILD_CONFIGURATION: production    # → environment.prod.ts
+        NGINX_CONF: nginx.prod.conf        # proxy → 172.17.13.50:8080
+    container_name: regularisation-frontend-prod
+    ports:
+      - "4200:80"
+    restart: unless-stopped
+    profiles:
+      - prod
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
